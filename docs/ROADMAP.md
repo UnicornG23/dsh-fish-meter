@@ -72,7 +72,8 @@
 - [x] fork 质量门：build / lint / typecheck / 3462 tests / 269 文件 100% 覆盖
 - [x] 设计模型可读的 meter / 提醒格式（`context_gauge` + `[gauge]` 尾提示）
 - [x] 离线回放 228 个会话（28,604 步）：加文本步骤过滤 + 60% 水位门后，事件触发 22 次
-- [ ] 桌面 profile 试装 + 真实会话验证
+- [x] 桌面 profile 试装：fork 以 `link:` 安装并启用，`context_gauge` 真实调用成功
+- [ ] 真实会话验证：UI 渲染、三档切换与 `event-opt-in` 触发
 - [ ] 设计存档点（checkpoint）格式与触发条件
 - [ ] 存档点协议：`MEMORY.md` + `HANDOFF.md` + 一键交接新会话
 - [ ] RAGFlow 适配
