@@ -1,8 +1,10 @@
 # 新会话交接协议（HANDOFF）设计草案
 
-> 状态：draft v0.1，2026-12-21。
+> 状态：draft v0.1，2026-12-21。M1 手动部分已在 `dsh-context-gauge` 实现；自动触发 / MEMORY.md / RAGFlow / 真实交接演练仍待做。
 > 相关文档：[refs.md](F:/GameProject/dsh-fish-meter/docs/refs.md)、[REFS-REVIEW.md](F:/GameProject/dsh-fish-meter/docs/REFS-REVIEW.md)、[FORK-PLAN.md](F:/GameProject/dsh-fish-meter/docs/FORK-PLAN.md)、[ROADMAP.md](F:/GameProject/dsh-fish-meter/docs/ROADMAP.md)。
 > 说明：这份文档也是一次真实水位实验的负载——写入它之后，当前会话的上下文会跨过 60%，用来验证 `dsh-context-gauge` 健康灯从「健康」变为「上下文偏高」。因此内容刻意写成了可直接拿去实现的详细版本，而不是一段占位文本。
+
+> **实施进度（2026-12-21）**：M1 手动流程已落地 fork —— `src/shared/handoff.ts`（格式 / 校验 / 敏感扫描）、`src/host/handoff.ts`（`POST /api/dsh-context/handoff` 的 status / draft / confirm，原子写 + 归档 + 冲突检测 + 路径校验）、`src/client/components/handoffEntry.tsx`（三处入口 + 可编辑草稿 modal + 首条消息复制）。未做：只读工具、自动开新会话、自动触发（M2）、`MEMORY.md`、RAGFlow、10 会话离线回放与真实交接演练。
 
 ## 0. 一句话
 

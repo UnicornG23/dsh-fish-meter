@@ -25,7 +25,7 @@
 - 依赖安装：本机无 bun；pnpm 的 `devEngines.runtime` 会尝试下载 bun 并卡在 TLS 证书错误。临时移除 `devEngines` 用 `pnpm install --no-frozen-lockfile --ignore-scripts` 装完依赖，再还原 `package.json` / `pnpm-lock.yaml`。
 - `pnpm run build` 成功（tsdown 产出 `lib/index.js`、`lib/client.js`）。
 - 临时把 Bun 1.5.0 下载到 `.tmp` 并加入 PATH：`pnpm run check --full` 完整门禁通过（bun lint、bun check 类型检查、全量覆盖率）；本地 `tsc` 的源码与测试两份配置也通过。
-- 全量 vitest：150 个文件，3463 passed / 140 skipped；全量覆盖率：271 个文件全部 100%。
+- 全量 vitest：154 个测试文件，3527 passed / 140 skipped；全量覆盖率：275 个文件全部 100%。
 - 离线回放 228 个会话 / 28,604 步：加水位门后 UI watch 773、handoff 85；宿主文本过滤后缩水标记 31、事件触发 22。
 - 2026-12-21 19:30 已通过插件管理器以 `link:F:/GameProject/dsh-context-gauge` 装入 desktop profile（返回 `application: applied`）；真实会话调用 `context_gauge` 成功：`healthy`、压力 45.5%、会话缓存命中 99%、最近输出 417/262 vs 基线 1905；宿主日志确认启用已应用并完成 279 个会话的投影回填。
 - `scripts/check.sh` 会以临时工作区索引计算指纹，运行期间不要同时改文件；临时 Bun 不写入项目依赖。
@@ -71,14 +71,22 @@
 
 - 通过 `plugin_manager install_bundle` 以 `link:F:/GameProject/dsh-context-gauge` 安装；profile `package.json` 已写入依赖与 bundle（backup：`package.json.bak-before-gauge-20261221-193001`、`cordis.patch.yml.bak-before-gauge-20261221-193001`）。
 - 宿主日志：`Plugin enable dsh-context: applied`；投影回填 279 个会话后完成。
-- **待确认**：Context 面板 / 设置页的实际渲染、三档切换、`event-opt-in` 触发尚未在真实页面上验证。日志里既有 renderer `React #185` 订阅错误，在本次安装前（当日 01:32 起）就反复出现，不是本次安装独有。
+- 后续进展（同日）：用户截图已确认完整 Context 仪表盘、紧凑卡片与完整标签页健康灯渲染；HANDOFF M1 已实现并通过门禁，等待首次真实点击演练。日志里既有 renderer `React #185` 订阅错误，在本次安装前（当日 01:32 起）就反复出现，不是本次安装独有。
 - 回滚：`plugin_manager set_bundle target=dsh-context enabled=false`（或卸载 / 还原备份）。
+
+### HANDOFF M1（手动交接，2026-12-21）
+
+- 共享协议 `src/shared/handoff.ts`：front matter + 9 个英文小节（Goal / State / Done / Verified / Decisions / Blockers & Assumptions / Next action (single) / Do not / Pointers）；正文非空行 ≤30、总大小 ≤8KB；Done 项需证据指针；Next action 必须单行且不含模糊词（or / 或者 / 看情况 / tbd / maybe）；拒绝 TODO 占位符与敏感信息（sk-、私钥、Authorization、常见 token 等）。
+- 宿主 `src/host/handoff.ts` 与路由 `POST /api/dsh-context/handoff`：`status` / `draft` / `confirm`；草稿为确定性模板（英文占位符 + 最近用户请求 / git 状态 / 路径指针）；确认时服务端补齐 front matter，校验后在同目录原子替换 `HANDOFF.md`；旧文件先归档到 `.dsh/handoff/archive/<时间>-<handoff_id>.md`；baseHash 不一致返回冲突且不改文件；同 workspace 写入串行化；拒绝符号链接/越界路径；成功后返回 handoff_id、内容 hash、归档路径与新会话首条消息（含“先读 HANDOFF.md”、handoff_id、hash、title/goal/state/next action）。
+- 前端共享组件 `src/client/components/handoffEntry.tsx` + `src/client/handoff.ts`：紧凑 Context 卡片、完整「上下文」标签页顶部卡片、`/context` 弹窗都有「记录存档点」按钮；modal 支持编辑、重新生成、取消、确认写入、错误/校验 issues/冲突展示，成功后显示新会话首条消息与复制按钮；8 种语言文案齐全。
+- 测试与质量门：154 个测试文件、3527 passed / 140 skipped、275 个文件 100% 覆盖；lint 483 / typecheck 481 文件；`pnpm run build` 通过。
+- 限制（M1 未做）：只读 `context_handoff` 工具、自动开新会话、自动建议（M2）、`MEMORY.md`、RAGFlow、10 会话离线回放与真实交接演练；`stale` 目前仅是 `status` 的 expectedHash 对比，draft 返回的 stale 恒为 false。
 
 ## 下一步（按顺序）
 
-1. **桌面 profile 里的真实会话验证**：已装入并跑通 `context_gauge`；用户截图确认完整 Context 仪表盘与紧凑卡片健康灯渲染；继续验证完整标签页新健康灯、设置页三档切换与 `event-opt-in` 触发（需要 ≥60% 水位且输出缩水的长会话）。
-2. **阈值 / 冷却校准**：用真实会话验证 60/80% 水位与 8 seq 冷却；面板侧缩水若要更准，需要把文本步骤信息一起提供给 UI（或复用宿主读数）。
-3. **存档点协议**：`MEMORY.md`（开窗冻结）+ `HANDOFF.md`（≤30 行）+ 手动「记录存档点」按钮 + 新会话交接。
+1. **首次真实交接演练（现在）**：在当前黄灯会话点「记录存档点」→ 用准备好的内容编辑草稿 → 确认写入 `F:\GameProject\HANDOFF.md` → 复制新会话首条消息 → 新会话继续；验收新会话可直接执行 Next action。
+2. **M1 收尾**：按 HANDOFF-PROTOCOL §13 做 10 会话离线回放与真实演练记录；视需要补只读 `context_handoff` 工具与自动开新会话。
+3. **M2**：健康灯 / 输出缩水 / 收尾触发建议与冷却、`MEMORY.md`（开窗冻结）与主题文件；阈值 / 冷却用真实会话校准。
 4. **RAGFlow 适配**：checkpoint 写入 / 检索封装成可选适配器；UI 回执 + `RAG_META` / `STALE_WARN`；模型侧按工具调用或 opt-in 注入。
 
 ## 风险 / 待验证
@@ -86,5 +94,5 @@
 - RAGFlow 部署较重；先确认本地已有实例或部署方案。
 - dsh-context 上游迭代快，fork 后需定期同步；尽量把改动收敛到少量文件。
 - 面板侧缩水标记仍使用原始输出 token（未按文本过滤），只加了水位门；真实会话验证时可能仍需调整。
-- 已装进 desktop profile，但 UI 渲染、三档切换与事件触发尚未在真实页面确认；阈值和 8 步冷却目前是常量，后续可能做成配置。
+- 已装进 desktop profile；完整 Context 仪表盘与健康灯已确认，设置页三档切换 / `event-opt-in` 触发与 HANDOFF M1 首次点击尚未确认；阈值和 8 步冷却目前是常量，后续可能做成配置。
 - 新增能力（`agentSignal` / `context_gauge` / 健康灯）仅在 DSH Desktop Beta 0.2.3-alpha.3 验证；上游声明的旧版本线未验证，已记录在 fork 的 `docs/compatibility.md`。

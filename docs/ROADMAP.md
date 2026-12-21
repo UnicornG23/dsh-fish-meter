@@ -69,15 +69,18 @@
 - [x] 在 fork 中实现 `agentSignal` 三档开关（默认 `tool-only`）、只读 `context_gauge` 工具与事件触发 `[gauge]` 尾提示
 - [x] M0：人类侧输出缩水 / 健康灯（零模型自动注入）
 - [x] fork 代码评审修复：依赖重载监听器、pre-step 契约、压力口径、兼容性文档
-- [x] fork 质量门：build / lint / typecheck / 3463 tests / 271 文件 100% 覆盖
+- [x] fork 质量门：build / lint / typecheck / 3527 tests / 275 文件 100% 覆盖
 - [x] 设计模型可读的 meter / 提醒格式（`context_gauge` + `[gauge]` 尾提示）
 - [x] 离线回放 228 个会话（28,604 步）：加文本步骤过滤 + 60% 水位门后，事件触发 22 次
 - [x] 桌面 profile 试装：fork 以 `link:` 安装并启用，`context_gauge` 真实调用成功
 - [x] 真实会话验证：完整 Context 仪表盘与紧凑面板健康灯已渲染（用户截图确认）
 - [x] 健康灯接入完整「上下文」标签页顶部卡片与 `/context` 弹窗（共享 `HealthRow`）
 - [ ] 真实会话验证：设置页三档切换与 `event-opt-in` 触发
-- [ ] 设计存档点（checkpoint）格式与触发条件
-- [ ] 存档点协议：`MEMORY.md` + `HANDOFF.md` + 一键交接新会话
+- [x] 设计存档点格式与触发条件（见 [HANDOFF-PROTOCOL.md](HANDOFF-PROTOCOL.md)）
+- [x] HANDOFF M1 核心：手动「记录存档点」按钮（紧凑卡片 / 完整标签页 / `/context`）、可编辑草稿、原子写 `HANDOFF.md` + 归档、冲突与敏感扫描、首条新会话消息复制
+- [ ] 首次真实交接演练（当前黄灯会话）+ 10 会话离线回放
+- [ ] M1 收尾：只读 `context_handoff` 工具 / 自动开新会话（按需）
+- [ ] M2：自动触发建议与冷却、`MEMORY.md`
 - [ ] RAGFlow 适配
 - [ ] 子代理树聚合口径
 - [ ] 成本与预算口径

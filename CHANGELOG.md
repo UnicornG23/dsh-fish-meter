@@ -14,6 +14,8 @@
 - fork 离线回放 228 个会话；加文本步骤过滤与 60% 水位门，修复评审发现的监听器泄漏、`pre-step` 契约、压力口径与兼容性问题（见 `docs/FORK-PLAN.md`）
 - 桌面 profile 试装：`dsh-context` fork 以 `link:` 安装并启用，`context_gauge` 真实调用成功（healthy / 45.5% / 缓存命中 99%）
 - 健康灯抽成共享 `HealthRow` 并接入完整「上下文」标签页顶部的当前上下文卡片与 `/context` 弹窗
+- HANDOFF M1：共享协议与校验、宿主 `status` / `draft` / `confirm` 路由（原子写 `HANDOFF.md`、归档、冲突与敏感扫描、路径校验）、紧凑卡片 / 完整标签页 / `/context` 弹窗「记录存档点」按钮与可编辑草稿 modal、首条新会话消息复制、8 语言文案
+- 实测上下文超过 60% 后健康灯转黄（watch），并产出 `docs/HANDOFF-PROTOCOL.md` 交接设计草案
 
 ## [0.3.0] - 2026-12-21
 
