@@ -8,6 +8,7 @@
 - 记录内置功能现状与暂缓发布的决定
 - 竞品与生态调研：GitHub + 插件市场同类插件速览（见 `docs/LANDSCAPE.md`）
 - 深入分析 dsh-freehand、DSH / Codex / Claude Code 的记忆设计、dsh-context 源码与许可证、RAGFlow 结合思路（见 `docs/` 下对应文档）
+- 评审双向上下文仪表架构建议 v2（见 `docs/REFS-REVIEW.md`）
 
 ## [0.3.0] - 2026-12-21
 

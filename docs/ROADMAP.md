@@ -61,6 +61,8 @@
 - [x] 调研官方记忆 / 临时文件设计：DSH / Codex / Claude Code（见 [AGENT-MEMORY-LANDSCAPE.md](AGENT-MEMORY-LANDSCAPE.md)）
 - [x] 分析 dsh-context 源码与许可证（见 [DSH-CONTEXT-NOTES.md](DSH-CONTEXT-NOTES.md)）
 - [x] RAGFlow 结合思路（见 [RAG-DIRECTION.md](RAG-DIRECTION.md)）
+- [x] 评审人机双向仪表架构建议 v2（见 [REFS-REVIEW.md](REFS-REVIEW.md)）
+- [x] 收口方向：复用 dsh-context 的上下文洞察 UI，模型侧注入尽量少
 - [ ] 选定首个原型切口
 - [ ] 设计模型可读的 meter / 提醒格式
 - [ ] 设计存档点（checkpoint）格式与触发条件
