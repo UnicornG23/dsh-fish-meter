@@ -13,6 +13,7 @@
 - fork 实现进展：`agentSignal` 三档开关、只读 `context_gauge`、事件触发 `[gauge]` 尾提示、人类侧健康灯（见 `docs/FORK-PLAN.md`）
 - fork 离线回放 228 个会话；加文本步骤过滤与 60% 水位门，修复评审发现的监听器泄漏、`pre-step` 契约、压力口径与兼容性问题（见 `docs/FORK-PLAN.md`）
 - 桌面 profile 试装：`dsh-context` fork 以 `link:` 安装并启用，`context_gauge` 真实调用成功（healthy / 45.5% / 缓存命中 99%）
+- 健康灯抽成共享 `HealthRow` 并接入完整「上下文」标签页顶部的当前上下文卡片与 `/context` 弹窗
 
 ## [0.3.0] - 2026-12-21
 

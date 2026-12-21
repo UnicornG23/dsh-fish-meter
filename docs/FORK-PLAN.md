@@ -25,7 +25,7 @@
 - 依赖安装：本机无 bun；pnpm 的 `devEngines.runtime` 会尝试下载 bun 并卡在 TLS 证书错误。临时移除 `devEngines` 用 `pnpm install --no-frozen-lockfile --ignore-scripts` 装完依赖，再还原 `package.json` / `pnpm-lock.yaml`。
 - `pnpm run build` 成功（tsdown 产出 `lib/index.js`、`lib/client.js`）。
 - 临时把 Bun 1.5.0 下载到 `.tmp` 并加入 PATH：`pnpm run check --full` 完整门禁通过（bun lint、bun check 类型检查、全量覆盖率）；本地 `tsc` 的源码与测试两份配置也通过。
-- 全量 vitest：150 个文件，3462 passed / 140 skipped；全量覆盖率：269 个文件全部 100%。
+- 全量 vitest：150 个文件，3463 passed / 140 skipped；全量覆盖率：271 个文件全部 100%。
 - 离线回放 228 个会话 / 28,604 步：加水位门后 UI watch 773、handoff 85；宿主文本过滤后缩水标记 31、事件触发 22。
 - 2026-12-21 19:30 已通过插件管理器以 `link:F:/GameProject/dsh-context-gauge` 装入 desktop profile（返回 `application: applied`）；真实会话调用 `context_gauge` 成功：`healthy`、压力 45.5%、会话缓存命中 99%、最近输出 417/262 vs 基线 1905；宿主日志确认启用已应用并完成 279 个会话的投影回填。
 - `scripts/check.sh` 会以临时工作区索引计算指纹，运行期间不要同时改文件；临时 Bun 不写入项目依赖。
@@ -43,7 +43,7 @@
 
 ### 人类侧健康灯（M0）
 
-- 共享纯函数 `src/shared/gauge.ts::computeGaugeHealth` / `occupancyOf`；Context 面板折叠区在构成条下方显示一行状态：
+- 共享纯函数 `src/shared/gauge.ts::computeGaugeHealth` / `occupancyOf`；共享组件 `src/client/components/healthRow.tsx`（`makeHealthRow`）+ `src/client/contextHealth.ts`（取最近 21 个请求）在**紧凑 Context 面板**、**完整「上下文」标签页顶部的当前上下文卡片**与 **`/context` 弹窗**显示同一行状态：
   - 健康：绿灯；
   - 上下文偏高（水位 60–80%，无缩水升级）：黄灯“上下文偏高” + “记录存档点”；
   - 建议换弹（水位 ≥ 80%，或 ≥ 60% 且输出缩水）：红灯“建议换弹” + “记录存档点”；
@@ -65,6 +65,7 @@
 - `session.eventAt` → `session.snapshotEvents()`；跳过 interrupted 与纯工具轮；事件提示跳过 subagent 会话。
 - 设置提示 / 文档改为“立即生效，建议新会话”；模型侧文案改为中性（提醒总结 / 收尾），不承诺存档点能力。
 - 兼容性说明记录：fork 新增能力仅在 DSH 0.2.3-alpha.3 验证（见 fork `docs/compatibility.md`）。
+- 健康灯抽成共享 `HealthRow` / `contextHealthOf`，紧凑卡片、完整「上下文」标签页与 `/context` 弹窗共用，并补齐测试。
 
 ### 桌面 profile 试装（2026-12-21 19:30）
 
@@ -75,7 +76,7 @@
 
 ## 下一步（按顺序）
 
-1. **桌面 profile 里的真实会话验证**：已装入并跑通 `context_gauge`；继续验证 UI 渲染（Context 面板 / 设置页）、三档切换与 `event-opt-in` 触发（需要 ≥60% 水位且输出缩水的长会话）。
+1. **桌面 profile 里的真实会话验证**：已装入并跑通 `context_gauge`；用户截图确认完整 Context 仪表盘与紧凑卡片健康灯渲染；继续验证完整标签页新健康灯、设置页三档切换与 `event-opt-in` 触发（需要 ≥60% 水位且输出缩水的长会话）。
 2. **阈值 / 冷却校准**：用真实会话验证 60/80% 水位与 8 seq 冷却；面板侧缩水若要更准，需要把文本步骤信息一起提供给 UI（或复用宿主读数）。
 3. **存档点协议**：`MEMORY.md`（开窗冻结）+ `HANDOFF.md`（≤30 行）+ 手动「记录存档点」按钮 + 新会话交接。
 4. **RAGFlow 适配**：checkpoint 写入 / 检索封装成可选适配器；UI 回执 + `RAG_META` / `STALE_WARN`；模型侧按工具调用或 opt-in 注入。
