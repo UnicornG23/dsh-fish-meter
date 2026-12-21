@@ -65,9 +65,17 @@
 - [x] 收口方向：复用 dsh-context 的上下文洞察 UI，模型侧注入尽量少
 - [x] 决策：先试 RAGFlow；模型侧三档开关 `off` / `tool-only` / `event-opt-in`；小范围 fork dsh-context
 - [x] 本地小范围 fork dsh-context（构建通过，见 [FORK-PLAN.md](FORK-PLAN.md)）
-- [ ] 选定首个原型切口
-- [ ] 设计模型可读的 meter / 提醒格式
+- [x] 选定首个原型切口：fork dsh-context，模型侧三档通道 + 人类侧健康灯
+- [x] 在 fork 中实现 `agentSignal` 三档开关（默认 `tool-only`）、只读 `context_gauge` 工具与事件触发 `[gauge]` 尾提示
+- [x] M0：人类侧输出缩水 / 健康灯（零模型自动注入）
+- [x] fork 代码评审修复：依赖重载监听器、pre-step 契约、压力口径、兼容性文档
+- [x] fork 质量门：build / lint / typecheck / 3462 tests / 269 文件 100% 覆盖
+- [x] 设计模型可读的 meter / 提醒格式（`context_gauge` + `[gauge]` 尾提示）
+- [x] 离线回放 228 个会话（28,604 步）：加文本步骤过滤 + 60% 水位门后，事件触发 22 次
+- [ ] 桌面 profile 试装 + 真实会话验证
 - [ ] 设计存档点（checkpoint）格式与触发条件
+- [ ] 存档点协议：`MEMORY.md` + `HANDOFF.md` + 一键交接新会话
+- [ ] RAGFlow 适配
 - [ ] 子代理树聚合口径
 - [ ] 成本与预算口径
 - [ ] 与内置 UI 去重（保留 / 删掉 / 差异化）

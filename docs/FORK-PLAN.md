@@ -14,8 +14,8 @@
 | `tool-only`（默认） | 是：一个只读上下文/仪表工具 | 否 | 模型想读时自己调用，不逐轮打扰 |
 | `event-opt-in` | 是 | 是：只在触发时向尾部追加一行短遥测，带冷却 | 长对话退化救援，默认关、显式开启 |
 
-   - 触发条件草案：上下文水位高 + 连续 ≥2 轮有效文本输出低于同阶段基线 + 任务仍在跑（有工具调用 / 尚未交付）；先只读记录 + 离线验证，再上线。
-   - **缓存注意**：工具集在静态前缀里，切模式导致工具增删会让缓存重排一次 → 建议模式变更后在下一会话生效；尾部追加不破坏已有前缀缓存。
+   - 触发条件（已落地）：`step > 1`（回合进行中）、主会话（跳过 `subagent` 会话）、宿主侧只统计带文本的 assistant 步骤、水位 ≥ 60% 且输出缩水；8 个 seq 冷却。
+   - **缓存注意**：工具集在静态前缀里；切换模式立即生效，但会让缓存重排一次 → 建议切换后开新会话；pre-step 提示是追加消息，不重写历史。
    - 工具 schema 本身也占固定前缀 token；`tool-only` 不是字面上的零 token，只是没有动态提示词。
 3. **小范围 fork**：直接在 dsh-context 上改，不新造轮子；保留 Apache-2.0 许可与上游署名。
 
@@ -24,21 +24,58 @@
 - 上游 0.97.0 已导入本地 fork 并初始化 git；`main` 保存上游快照，工作在 `feat/bidirectional-gauge` 分支。
 - 依赖安装：本机无 bun；pnpm 的 `devEngines.runtime` 会尝试下载 bun 并卡在 TLS 证书错误。临时移除 `devEngines` 用 `pnpm install --no-frozen-lockfile --ignore-scripts` 装完依赖，再还原 `package.json` / `pnpm-lock.yaml`。
 - `pnpm run build` 成功（tsdown 产出 `lib/index.js`、`lib/client.js`）。
-- `tests/host/stepIdentity.spec.ts` 在 vitest 下通过（17 个断言）。
-- 完整 `pnpm run check`（bun lint / typecheck / 100% 覆盖率）尚未在这台机器上跑通。
+- 临时把 Bun 1.5.0 下载到 `.tmp` 并加入 PATH：`pnpm run check --full` 完整门禁通过（bun lint、bun check 类型检查、全量覆盖率）；本地 `tsc` 的源码与测试两份配置也通过。
+- 全量 vitest：150 个文件，3462 passed / 140 skipped；全量覆盖率：269 个文件全部 100%。
+- 离线回放 228 个会话 / 28,604 步：加水位门后 UI watch 773、handoff 85；宿主文本过滤后缩水标记 31、事件触发 22。
+- `scripts/check.sh` 会以临时工作区索引计算指纹，运行期间不要同时改文件；临时 Bun 不写入项目依赖。
+
+## 已落地（2026-12-21，`feat/bidirectional-gauge`）
+
+### 模型侧三档开关 `agentSignal`
+
+- `off`：不注册工具、不注入。
+- `tool-only`（默认）：只注册一个只读工具 `context_gauge`，不改系统提示词、不追加消息。返回健康等级、上下文压力、会话累计缓存命中率、最近输出与基线。
+- `event-opt-in`：在工具之外监听 `agent/pre-step`；仅当 **step > 1**、**主会话**（`header.origin !== 'subagent'`）、**输出缩水 + 上下文水位 ≥ 60%** 时，把一个 user 消息追加到 `decision.messages`（符合 pre-step 契约，由 agent loop 放在尾部），文案：`[gauge] context 70% | outputs 40, 45 tok vs baseline 200 | consider summarizing progress or wrapping up soon`；同一会话 8 个 seq 内不重复。
+- 读取数据：`session.snapshotEvents()` 增量扫描 `assistant/message` usage（只保留最近 32 个带文本步骤的输出，跳过 `interrupted`）；压力取宿主的 `contextPressure` + `contextTimeline` 投影，与 UI 共用 `occupancyOf`（`projectedTokens` 优先、0.1 取整）；缓存命中 = `cacheRead / (input + cacheRead + cacheWrite)`（会话累计）。
+- 配置通过 volatile `.get()` 读取；宿主在 `loader/volatile-update` 时动态注册 / 注销 `context_gauge`，监听器注册在注入作用域的 `effect` 里，服务重载不会重复触发。切换立即生效；切模式会改变工具 schema，使静态前缀缓存重排一次，建议新会话继续。工具对所有 agent 可用，事件提示仅主会话。
+- 设置页新增 “Model Signal” 分组，8 种语言文案齐全。
+
+### 人类侧健康灯（M0）
+
+- 共享纯函数 `src/shared/gauge.ts::computeGaugeHealth` / `occupancyOf`；Context 面板折叠区在构成条下方显示一行状态：
+  - 健康：绿灯；
+  - 上下文偏高（水位 60–80%，无缩水升级）：黄灯“上下文偏高” + “记录存档点”；
+  - 建议换弹（水位 ≥ 80%，或 ≥ 60% 且输出缩水）：红灯“建议换弹” + “记录存档点”；
+  - 数据不足（无水位也无输出）：不显示。
+- 阈值（当前是常量）：水位 60% → watch；80% → handoff；输出缩水 = 最近 2 步输出 ≤ 此前最多 8 步中位数基线的 50%，且基线 ≥ 60 tokens；**缩水只在 ≥ 60% 水位时计入**。宿主侧只统计带文本步骤并跳过 interrupted；面板侧仍用近期 `RequestRecord.output`（未按文本过滤，只有水位门）。
+- 离线回放（228 个会话 / 28,604 步）：初版原始缩水标记 2,573/28,568（约 9%），其中 83% 的最后两步没有文本 → 加水位门后 UI 缩水 85 步（0.3%）；宿主再按文本步骤过滤后缩水标记 31、事件触发 22（watch 773、handoff 85）。阈值与 8 步冷却还需真实会话校准。
+- 零模型自动注入：健康灯只存在于人类 UI；`off` / `tool-only` 下不向模型写任何文字（`event-opt-in` 也只追加那一行）。
+
+### 改动文件
+
+- 新增：`src/shared/gauge.ts`、`src/host/agentSignal.ts`、`tests/shared/gauge.spec.ts`、`tests/host/agentSignal.spec.ts`。
+- 修改：`src/shared/types.ts`、`src/host/config.ts`、`src/host/index.ts`、`src/client/settings.ts`、`src/client/components/settingsCard.tsx`、`src/client/components/contextPanel.tsx`、`src/client/styles/contextPanel.css`、`src/client/headline.ts`、8 个 `src/client/i18n*.ts`、`docs/compatibility.md`，以及对应测试断言。
+
+### 评审修复（子代理 gauge-review）
+
+- 监听器注册移入 `inner.effect`，避免注入服务重载时重复注册。
+- 事件提示改走 `decision.messages`，不再直接 `session.append`。
+- 宿主压力改用与 UI 一致的投影 + 共享 `occupancyOf` 公式。
+- `session.eventAt` → `session.snapshotEvents()`；跳过 interrupted 与纯工具轮；事件提示跳过 subagent 会话。
+- 设置提示 / 文档改为“立即生效，建议新会话”；模型侧文案改为中性（提醒总结 / 收尾），不承诺存档点能力。
+- 兼容性说明记录：fork 新增能力仅在 DSH 0.2.3-alpha.3 验证（见 fork `docs/compatibility.md`）。
 
 ## 下一步（按顺序）
 
-1. **M0 只读观测**：在 fork 的 dsh-context 里先做人类侧「输出缩水量 / 健康灯（灰黄红）」，零模型注入；用现有会话日志离线验证信号。
-2. **`agentSignal` 开关骨架**：`config.ts` 增加字段 + `shared/types.ts` + 客户端设置页 + 8 种语言 i18n；`off` / `tool-only` / `event-opt-in` 三档。
-3. **`tool-only` 工具**：一个只读工具返回当前上下文压力、缓存命中、近期输出趋势；不动系统提示词、不逐轮追加。
-4. **`event-opt-in` 尾锚**：仅在触发条件满足时追加一行 `[gauge] ...`，带冷却与开关；先做 A/B 验证。
-5. **存档点协议**：`MEMORY.md`（开窗冻结）+ `HANDOFF.md`（≤30 行）+ 手动「记录存档点」按钮；「用 HANDOFF 开新会话」但保留旧会话。
-6. **RAGFlow 适配**：checkpoint 写入 / 检索封装成可选适配器；UI 回执 + `RAG_META` / `STALE_WARN`；模型侧按工具调用或 opt-in 注入。
+1. **桌面 profile 试装 + 真实会话验证**：三档切换、工具调用与 `decision.messages` 尾提示；注意切工具集后的缓存变化。
+2. **阈值 / 冷却校准**：用真实会话验证 60/80% 水位与 8 seq 冷却；面板侧缩水若要更准，需要把文本步骤信息一起提供给 UI（或复用宿主读数）。
+3. **存档点协议**：`MEMORY.md`（开窗冻结）+ `HANDOFF.md`（≤30 行）+ 手动「记录存档点」按钮 + 新会话交接。
+4. **RAGFlow 适配**：checkpoint 写入 / 检索封装成可选适配器；UI 回执 + `RAG_META` / `STALE_WARN`；模型侧按工具调用或 opt-in 注入。
 
 ## 风险 / 待验证
 
 - RAGFlow 部署较重；先确认本地已有实例或部署方案。
 - dsh-context 上游迭代快，fork 后需定期同步；尽量把改动收敛到少量文件。
-- 输出缩水信号需要去噪（短确认、纯工具轮、任务收尾）；先用现有会话日志离线统计。
-- 本仓库的完整质量门（bun/100% 覆盖）在当前环境跑不全，改动时尽量补 vitest 测试。
+- 面板侧缩水标记仍使用原始输出 token（未按文本过滤），只加了水位门；真实会话验证时可能仍需调整。
+- 尚未装进 desktop profile 做真实会话验证；阈值和 8 步冷却目前是常量，后续可能做成配置。
+- 新增能力（`agentSignal` / `context_gauge` / 健康灯）仅在 DSH Desktop Beta 0.2.3-alpha.3 验证；上游声明的旧版本线未验证，已记录在 fork 的 `docs/compatibility.md`。

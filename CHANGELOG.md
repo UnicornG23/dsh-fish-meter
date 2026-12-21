@@ -10,6 +10,8 @@
 - 深入分析 dsh-freehand、DSH / Codex / Claude Code 的记忆设计、dsh-context 源码与许可证、RAGFlow 结合思路（见 `docs/` 下对应文档）
 - 评审双向上下文仪表架构建议 v2（见 `docs/REFS-REVIEW.md`）
 - 记录 fork 决策与本地实施计划（见 `docs/FORK-PLAN.md`）
+- fork 实现进展：`agentSignal` 三档开关、只读 `context_gauge`、事件触发 `[gauge]` 尾提示、人类侧健康灯（见 `docs/FORK-PLAN.md`）
+- fork 离线回放 228 个会话；加文本步骤过滤与 60% 水位门，修复评审发现的监听器泄漏、`pre-step` 契约、压力口径与兼容性问题（见 `docs/FORK-PLAN.md`）
 
 ## [0.3.0] - 2026-12-21
 
