@@ -122,6 +122,10 @@ npm run check   # node --check 三个入口
 
 Freehand 论文《Freehand: The Bitter Lesson Comes to Agent Harnesses》主张把 shell、记忆和「计量表」交还给模型——本项目就是给自己装一块小计量表。
 
+## 路线图
+
+当前 0.3.0 暂不发布，先探索「双向读取的上下文仪表」方向：模型能读来辅助操作，人也能读来辅助决策。详细记录见 [docs/ROADMAP.md](docs/ROADMAP.md)。
+
 ## 许可
 
 [MIT](LICENSE) © 2026 dsh-fish-meter contributors

@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Docs
+
+- 记录产品方向：双向读取的上下文 / token / 成本仪表（见 `docs/ROADMAP.md`）
+- 记录内置功能现状与暂缓发布的决定
+
 ## [0.3.0] - 2026-12-21
 
 ### Added
