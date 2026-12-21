@@ -57,6 +57,10 @@
 ## 状态清单
 
 - [x] 竞品与生态调研（GitHub + 插件市场，见 [LANDSCAPE.md](LANDSCAPE.md)）
+- [x] 深入分析 dsh-freehand（见 [FREEHAND-DEEP-DIVE.md](FREEHAND-DEEP-DIVE.md)）
+- [x] 调研官方记忆 / 临时文件设计：DSH / Codex / Claude Code（见 [AGENT-MEMORY-LANDSCAPE.md](AGENT-MEMORY-LANDSCAPE.md)）
+- [x] 分析 dsh-context 源码与许可证（见 [DSH-CONTEXT-NOTES.md](DSH-CONTEXT-NOTES.md)）
+- [x] RAGFlow 结合思路（见 [RAG-DIRECTION.md](RAG-DIRECTION.md)）
 - [ ] 选定首个原型切口
 - [ ] 设计模型可读的 meter / 提醒格式
 - [ ] 设计存档点（checkpoint）格式与触发条件

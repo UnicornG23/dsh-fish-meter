@@ -7,6 +7,7 @@
 - 记录产品方向：双向读取的上下文 / token / 成本仪表（见 `docs/ROADMAP.md`）
 - 记录内置功能现状与暂缓发布的决定
 - 竞品与生态调研：GitHub + 插件市场同类插件速览（见 `docs/LANDSCAPE.md`）
+- 深入分析 dsh-freehand、DSH / Codex / Claude Code 的记忆设计、dsh-context 源码与许可证、RAGFlow 结合思路（见 `docs/` 下对应文档）
 
 ## [0.3.0] - 2026-12-21
 
