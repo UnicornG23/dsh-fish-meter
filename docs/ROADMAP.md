@@ -49,12 +49,14 @@
 
 ## 下一步（建议）
 
+- 先对照竞品实测（见 [LANDSCAPE.md](LANDSCAPE.md)）：dsh-freehand、dsh-agent-compact、dsh-context-guard、dsh-compact-relay、dsh-auto-memory 等。
 - 先选一个小切口做原型：**上下文压力 → 模型可读的存档点提醒**（同时串起「给模型看的 meter」和「上下文趋势」两条线）。
 - 原型只读、可开关、不强行中断任务。
 - 继续暂不发布，等方向收敛后再决定版本号与现有 UI 的去留。
 
 ## 状态清单
 
+- [x] 竞品与生态调研（GitHub + 插件市场，见 [LANDSCAPE.md](LANDSCAPE.md)）
 - [ ] 选定首个原型切口
 - [ ] 设计模型可读的 meter / 提醒格式
 - [ ] 设计存档点（checkpoint）格式与触发条件
