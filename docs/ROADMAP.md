@@ -63,6 +63,8 @@
 - [x] RAGFlow 结合思路（见 [RAG-DIRECTION.md](RAG-DIRECTION.md)）
 - [x] 评审人机双向仪表架构建议 v2（见 [REFS-REVIEW.md](REFS-REVIEW.md)）
 - [x] 收口方向：复用 dsh-context 的上下文洞察 UI，模型侧注入尽量少
+- [x] 决策：先试 RAGFlow；模型侧三档开关 `off` / `tool-only` / `event-opt-in`；小范围 fork dsh-context
+- [x] 本地小范围 fork dsh-context（构建通过，见 [FORK-PLAN.md](FORK-PLAN.md)）
 - [ ] 选定首个原型切口
 - [ ] 设计模型可读的 meter / 提醒格式
 - [ ] 设计存档点（checkpoint）格式与触发条件
