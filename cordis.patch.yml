@@ -1,0 +1,5 @@
+# dsh-fish-meter 的 bundle patch —— 把「大肥鱼饭量计」挂进 DSH 配置树
+- insert:
+    - id: fish-meter
+      name: 'dsh-fish-meter'
+      config: {}

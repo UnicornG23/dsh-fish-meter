@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "大肥鱼饭量计",
+    "description": "查看当前会话的上下文压力、当前请求测量与本会话累计 token 用量。让代理调用 fish_meter 即可；format 设为 json 拿结构化数据。只读：读取会话日志与 tokenMeter 的测量结果。"
+  }
+}

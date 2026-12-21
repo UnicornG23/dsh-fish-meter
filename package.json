@@ -1,0 +1,61 @@
+{
+  "name": "dsh-fish-meter",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "大肥鱼的饭量计：DSH 会话统计条里的上下文计量表，外加 fish_meter 工具",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.2.3-alpha.3"
+  },
+  "scripts": {
+    "test": "node test/meter.test.mjs && node test/client.test.mjs",
+    "check": "node --check lib/index.js && node --check lib/meter.js && node --check client.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UnicornG23/dsh-fish-meter.git"
+  },
+  "homepage": "https://github.com/UnicornG23/dsh-fish-meter#readme",
+  "bugs": {
+    "url": "https://github.com/UnicornG23/dsh-fish-meter/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "token",
+    "context",
+    "meter"
+  ],
+  "license": "MIT"
+}

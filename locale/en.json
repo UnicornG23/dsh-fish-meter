@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Fish meter",
+    "description": "Shows the current session's context pressure, current request measurement, and cumulative token usage. The agent calls fish_meter; set format to json for structured data. Read-only: it reads the session log and tokenMeter measurements."
+  }
+}

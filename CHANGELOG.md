@@ -1,0 +1,27 @@
+# Changelog
+
+## [0.3.0] - 2026-12-21
+
+### Added
+
+- 点击统计条「上下文」胶囊弹出毛玻璃详情小窗（占用比例、上下文窗口、剩余、系统 / 工具 / 消息构成），Esc、再点胶囊或点小窗外关闭
+- 独立项目整理：README、MIT LICENSE、CI、发布指南、变更日志
+
+### Changed
+
+- 胶囊从不可点文本改为按钮 + `createPortal` 弹窗，去掉原生 title 提示
+- `fish_meter` 与统计条的说明补全数据口径
+
+## [0.2.0] - 2026-12-21
+
+### Added
+
+- 客户端半端：在 `conversation.composer.dock` 注册 `fish-meter` 胶囊，显示 `上下文 xxxK tok`
+- 浏览器端测试（3 个）
+
+## [0.1.0] - 2026-12-21
+
+### Added
+
+- Host 插件与 `fish_meter` 工具：上下文压力、当前请求测量、本会话累计 usage
+- 纯函数测试（4 个）
