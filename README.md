@@ -1,5 +1,7 @@
 # dsh-fish-meter · 大肥鱼饭量计
 
+> **Fork 说明**：本仓库 fork 自 [bowenliang123/dsh-context](https://github.com/bowenliang123/dsh-context)（Apache-2.0，导入版本 0.97.0），目标是把它改造成双向读取的上下文仪表：健康灯、交接建议、手动 HANDOFF 存档点等。当前仓库里还保留着 fork 前的 `dsh-fish-meter` 0.3.0 插件代码；方向与进展见 [docs/ROADMAP.md](docs/ROADMAP.md)、[docs/FORK-PLAN.md](docs/FORK-PLAN.md)，上游归属见 [NOTICE](NOTICE)。
+
 给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的只读「计量表」小插件：
 在输入框下方的会话统计条里多出一格 **上下文 xxxK tok**，单击弹出同款毛玻璃小窗；同时注册一个 `fish_meter` 工具，让模型也能量一量会话吃了多少 token。
 
