@@ -128,4 +128,4 @@ Freehand 论文《Freehand: The Bitter Lesson Comes to Agent Harnesses》主张�
 
 ## 许可
 
-[MIT](LICENSE) © 2026 dsh-fish-meter contributors
+[Apache-2.0](LICENSE) © 2026 UnicornG23

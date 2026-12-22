@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 许可证由 MIT 切换为 Apache-2.0（见 `LICENSE` 与 `NOTICE`）
+
 ### Docs
 
 - 记录产品方向：双向读取的上下文 / token / 成本仪表（见 `docs/ROADMAP.md`）

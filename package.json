@@ -20,7 +20,8 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "NOTICE"
   ],
   "dsh": {
     "bundle": {
@@ -57,5 +58,5 @@
     "context",
     "meter"
   ],
-  "license": "MIT"
+  "license": "Apache-2.0"
 }
