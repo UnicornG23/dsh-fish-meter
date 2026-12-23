@@ -1,10 +1,12 @@
 # 新会话交接协议（HANDOFF）设计草案
 
-> 状态：draft v0.1，2026-12-21。M1 手动部分已在 `dsh-context-gauge` 实现；自动触发 / MEMORY.md / RAGFlow / 真实交接演练仍待做。
+> 状态：draft v0.1，2026-12-21（2026-12-23 更新进度）。已实现：M1 手动交接、M2 建议（健康灯 / 输出缩水触发、冷却 / 忽略、可配置阈值与冷却、建议冷却记忆跨重载）、只读 `context_handoff` 与 `context_memory` 工具、10 会话离线回放、`MEMORY.md` 读取支持。仍待做：自动开新会话、`MEMORY.md` 界面编辑流程、压缩 / goal / todo 触发、RAGFlow、三档模式与事件触发的真机验证。
 > 相关文档：[refs.md](F:/GameProject/dsh-fish-meter/docs/refs.md)、[REFS-REVIEW.md](F:/GameProject/dsh-fish-meter/docs/REFS-REVIEW.md)、[FORK-PLAN.md](F:/GameProject/dsh-fish-meter/docs/FORK-PLAN.md)、[ROADMAP.md](F:/GameProject/dsh-fish-meter/docs/ROADMAP.md)。
 > 说明：这份文档也是一次真实水位实验的负载——写入它之后，当前会话的上下文会跨过 60%，用来验证 `dsh-context-gauge` 健康灯从「健康」变为「上下文偏高」。因此内容刻意写成了可直接拿去实现的详细版本，而不是一段占位文本。
 
 > **实施进度（2026-12-21）**：M1 手动流程已落地 fork —— `src/shared/handoff.ts`（格式 / 校验 / 敏感扫描）、`src/host/handoff.ts`（`POST /api/dsh-context/handoff` 的 status / draft / confirm，原子写 + 归档 + 冲突检测 + 路径校验）、`src/client/components/handoffEntry.tsx`（三处入口 + 可编辑草稿 modal + 首条消息复制）。未做：只读工具、自动开新会话、自动触发（M2）、`MEMORY.md`、RAGFlow、10 会话离线回放与真实交接演练。
+>
+> **实施进度（2026-12-22/23）**：M2 建议与 `event-opt-in` 尾提示、只读 `context_handoff` 工具、10 会话离线回放、阈值 / 冷却可配置化、`MEMORY.md` 读取支持（`context_memory` 工具，校验 / 会话内冻结 / stale 提示；交接首条消息提示 `Long-term memory`）和建议冷却记忆持久化（`storages/dsh-context/handoff-suggestions.json`）已落地；仍缺自动开新会话、`MEMORY.md` 界面编辑流程、压缩 / goal / todo 触发、RAGFlow 和真机模式切换验证。
 
 ## 0. 一句话
 
@@ -222,9 +224,11 @@ rag_docs: []
 
 - 作用：长期稳定的约束、用户偏好、项目目录约定、常用命令、外部资料入口。
 - 形式：`MEMORY.md` 索引 ≤ 200 行；具体主题拆到 `MEMORY.<topic>.md`，只在需要时读。
-- 生命周期：会话开始读取并冻结；与会话是否结束无关。更新 MEMORY 是用户确认过的「稳定化」动作，不与 HANDOFF 一起自动执行。
+- 生命周期：会话内只读一次并冻结；当前实现由只读工具在首次成功调用时记录 hash 作为基线（会话开始自动读取 / 注入尚未实现），之后变更只报 stale；与会话是否结束无关。更新 MEMORY 是用户确认过的「稳定化动作」，不与 HANDOFF 一起自动执行。
 - 内容示例：用户称呼「大肥鱼」、项目路径约定、测试门禁、发言语言偏好、不可做的事项。
 - 不要把当前任务状态放进 MEMORY；那是 HANDOFF 的职责。
+- 已实现（2026-12-23）：`src/shared/memory.ts` 校验非空、≤200 行、≤32 KiB、敏感信息扫描，并提取 `MEMORY.<topic>.md` 引用；宿主只读工具 `context_memory` 返回路径 / hash / 行数 / 字节 / 主题列表与正文（8000 字符截断），首次调用记录会话基线，之后变更或删除只报 `stale` 提示、不热加载新内容；HANDOFF 确认后的新会话首条消息在可读 `MEMORY.md` 存在时附加 `Long-term memory: <path>`。
+- 主题文件不在工具内自动加载，模型按索引用常规读文件工具按需读取；`MEMORY.md` 仍由用户维护，本阶段未做插件内编辑器 / 草稿 / 确认写入流程。
 
 ## 6. 状态机与生成流程
 
